@@ -1,0 +1,43 @@
+import streamlit as st
+st.set_page_config(page_title='Chapter 6 Quiz - Income from Rent',page_icon="🧾",layout="wide")
+st.title("🧾 Taxation & Compliance Quiz")
+st.subheader('Chapter 6: Income from Rent')
+st.caption("Select a difficulty level. Each level contains a different question set.")
+QUESTION_BANK={'Easy': [('What best describes annual rental value?', ['the basis used to determine income from property letting under the law', 'a deduction permitted in computing taxable rental income', 'a period without a tenant that may affect computation if statutory conditions are met', 'rental consideration requiring treatment in the relevant income computation'], 0, 'annual rental value means the basis used to determine income from property letting under the law.'), ('What best describes allowable property expense?', ['a deduction permitted in computing taxable rental income', 'a period without a tenant that may affect computation if statutory conditions are met', 'rental consideration requiring treatment in the relevant income computation', 'the basis used to determine income from property letting under the law'], 0, 'allowable property expense means a deduction permitted in computing taxable rental income.'), ('What best describes vacancy?', ['a period without a tenant that may affect computation if statutory conditions are met', 'rental consideration requiring treatment in the relevant income computation', 'the basis used to determine income from property letting under the law', 'a deduction permitted in computing taxable rental income'], 0, 'vacancy means a period without a tenant that may affect computation if statutory conditions are met.'), ('What best describes rent received in advance?', ['rental consideration requiring treatment in the relevant income computation', 'the basis used to determine income from property letting under the law', 'a deduction permitted in computing taxable rental income', 'a period without a tenant that may affect computation if statutory conditions are met'], 0, 'rent received in advance means rental consideration requiring treatment in the relevant income computation.')], 'Medium': [('Which statement correctly applies annual rental value in a tax computation or compliance context?', ['the basis used to determine income from property letting under the law', 'a deduction permitted in computing taxable rental income', 'a period without a tenant that may affect computation if statutory conditions are met', 'rental consideration requiring treatment in the relevant income computation'], 0, 'The correct application is: the basis used to determine income from property letting under the law.'), ('Which statement correctly applies allowable property expense in a tax computation or compliance context?', ['a deduction permitted in computing taxable rental income', 'a period without a tenant that may affect computation if statutory conditions are met', 'rental consideration requiring treatment in the relevant income computation', 'the basis used to determine income from property letting under the law'], 0, 'The correct application is: a deduction permitted in computing taxable rental income.'), ('Which statement correctly applies vacancy in a tax computation or compliance context?', ['a period without a tenant that may affect computation if statutory conditions are met', 'rental consideration requiring treatment in the relevant income computation', 'the basis used to determine income from property letting under the law', 'a deduction permitted in computing taxable rental income'], 0, 'The correct application is: a period without a tenant that may affect computation if statutory conditions are met.'), ('Which statement correctly applies rent received in advance in a tax computation or compliance context?', ['rental consideration requiring treatment in the relevant income computation', 'the basis used to determine income from property letting under the law', 'a deduction permitted in computing taxable rental income', 'a period without a tenant that may affect computation if statutory conditions are met'], 0, 'The correct application is: rental consideration requiring treatment in the relevant income computation.')], 'Hard': [('In a practical tax scenario, which response shows the strongest understanding of annual rental value?', ['the basis used to determine income from property letting under the law', 'a deduction permitted in computing taxable rental income', 'a period without a tenant that may affect computation if statutory conditions are met', 'rental consideration requiring treatment in the relevant income computation'], 0, 'Apply the relevant law using this concept: the basis used to determine income from property letting under the law.'), ('In a practical tax scenario, which response shows the strongest understanding of allowable property expense?', ['a deduction permitted in computing taxable rental income', 'a period without a tenant that may affect computation if statutory conditions are met', 'rental consideration requiring treatment in the relevant income computation', 'the basis used to determine income from property letting under the law'], 0, 'Apply the relevant law using this concept: a deduction permitted in computing taxable rental income.'), ('In a practical tax scenario, which response shows the strongest understanding of vacancy?', ['a period without a tenant that may affect computation if statutory conditions are met', 'rental consideration requiring treatment in the relevant income computation', 'the basis used to determine income from property letting under the law', 'a deduction permitted in computing taxable rental income'], 0, 'Apply the relevant law using this concept: a period without a tenant that may affect computation if statutory conditions are met.'), ('In a practical tax scenario, which response shows the strongest understanding of rent received in advance?', ['rental consideration requiring treatment in the relevant income computation', 'the basis used to determine income from property letting under the law', 'a deduction permitted in computing taxable rental income', 'a period without a tenant that may affect computation if statutory conditions are met'], 0, 'Apply the relevant law using this concept: rental consideration requiring treatment in the relevant income computation.')]}
+level=st.selectbox("Difficulty level",["Easy","Medium","Hard"],key="difficulty")
+questions=QUESTION_BANK[level]
+if st.session_state.get("active_level")!=level:
+    st.session_state.active_level=level
+    st.session_state.submitted=False
+    st.session_state.pop("saved_answers",None)
+c1,c2,c3=st.columns(3)
+c1.metric("Questions",len(questions));c2.metric("Level",level);c3.metric("Pass mark","70%")
+st.progress({"Easy":0.33,"Medium":0.66,"Hard":1.0}[level])
+with st.form("quiz_"+level):
+    answers=[]
+    for i,(prompt,options,correct,explanation) in enumerate(questions,1):
+        st.markdown(f"### {i}. {prompt}")
+        answers.append(st.radio("Select one answer",options,index=None,key=f"{level}_q{i}"))
+    submitted=st.form_submit_button("Submit quiz",type="primary",use_container_width=True)
+if submitted:
+    st.session_state.submitted=True
+    st.session_state.saved_level=level
+    st.session_state.saved_answers=answers
+if st.session_state.get("submitted") and st.session_state.get("saved_level")==level:
+    saved=st.session_state.saved_answers
+    score=sum(1 for ans,q in zip(saved,questions) if ans==q[1][q[2]])
+    pct=round(score/len(questions)*100)
+    st.divider();st.markdown("## Results")
+    a,b,c=st.columns(3)
+    a.metric("Score",f"{score}/{len(questions)}");b.metric("Percentage",f"{pct}%");c.metric("Status","Pass" if pct>=70 else "Review & retry")
+    if pct>=70: st.success("Well done. You reached the pass mark.")
+    else: st.warning("Review the explanations and retry this level.")
+    for i,(ans,q) in enumerate(zip(saved,questions),1):
+        right=q[1][q[2]]
+        with st.expander(f"Question {i}: {'Correct' if ans==right else 'Review'}",expanded=ans!=right):
+            st.write("Your answer:",ans or "Not answered");st.write("Correct answer:",right);st.info(q[3])
+if st.button("Reset current level",use_container_width=True):
+    for i in range(1,len(questions)+1): st.session_state.pop(f"{level}_q{i}",None)
+    st.session_state.submitted=False;st.session_state.pop("saved_answers",None);st.rerun()
+st.divider()
+st.caption("Educational quiz based on the supplied ICAB Taxation & Compliance study material. Check the applicable assessment year, Finance Act, SROs and current law before professional use.")
